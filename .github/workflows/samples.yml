@@ -64,6 +64,7 @@ jobs:
       - name: Send a notification of completion
         uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
+          errors: true
           method: chat.postMessage
           proxy: "http://127.0.0.1:3128"
           token: ${{ secrets.SLACK_GITHUB_ACTION_BOT_TOKEN }}
@@ -153,6 +154,7 @@ jobs:
       - name: Start a Slack workflow
         uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
+          errors: true
           proxy: "http://127.0.0.1:3128"
           webhook: ${{ secrets.SLACK_GITHUB_ACTION_WEBHOOK_TRIGGER_URL }}
           webhook-type: webhook-trigger
