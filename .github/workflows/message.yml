@@ -36,8 +36,7 @@ jobs:
             channel: ${{ secrets.SLACK_GITHUB_ACTION_CHANNEL_ID }}
             timestamp: "${{ steps.message.outputs.ts }}"
             name: heart
-      - name: Share with a webhook
-        id: webhook
+      - name: Keep health maintained
         uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
           errors: true
