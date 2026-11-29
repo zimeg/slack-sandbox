@@ -1,28 +1,21 @@
-import * as dotenv from "dotenv";
-dotenv.config();
-
 import { App, LogLevel } from "@slack/bolt";
+import registerListeners from "./listeners";
 import routes from "./routes";
-import registerListeners from './listeners';
-
-/*
-* Socket mode: Use `appToken` and `socketMode=true`
-* HTTP mode: Use `signingSecret` and setup URLs
-*/
 
 const app = new App({
-    token: process.env.SLACK_BOT_TOKEN,
-    // signingSecret: process.env.SLACK_SIGNING_SECRET,
-    socketMode: true,
-    appToken: process.env.SLACK_APP_TOKEN,
-    logLevel: LogLevel.DEBUG,
-
-    customRoutes: routes,
+  appToken: process.env.SLACK_APP_TOKEN,
+  socketMode: true,
+  token: process.env.SLACK_BOT_TOKEN,
+  customRoutes: routes,
+  logLevel: LogLevel.DEBUG,
+  installerOptions: {
+    port: +(process.env.PORT || 3000), // https://github.com/slackapi/bolt-js/blob/7c2957ea2319c409a55f83e488d3b16a726ae338/src/receivers/SocketModeReceiver.ts#L159
+  },
 });
 
 registerListeners(app);
 
 (async () => {
-    await app.start(process.env.PORT || 3000);
-    console.log("⚡️ Bolt app is running!");
+  await app.start();
+  console.log("⚡️ Bolt app is running!");
 })();

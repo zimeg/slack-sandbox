@@ -1,0 +1,162 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: Synchronize certain samples
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+jobs:
+  synchronize:
+    name: Update remote branches
+    if: github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - app: deno.sdk.chanl
+            branch: chanl
+          - app: java.sdk.gibra
+            branch: gibra
+          - app: js.bolt.surge
+            branch: surge
+          - app: js.bolt.tails
+            branch: tails
+          - app: py.bolt.begut
+            branch: begut
+          - app: py.bolt.snaek
+            branch: snaek
+          - app: py.sdk.todos
+            branch: todos
+    steps:
+      - name: Checkout this repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          path: sandbox
+          persist-credentials: false
+      - name: Checkout sample repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: zimeg/slacks
+          path: samples
+          persist-credentials: true
+          token: ${{ secrets.SANDBOX_ACCESS_TOKEN }}
+      - name: Configure git credentials
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+      - name: Update ${{ matrix.app }}
+        run: |
+          cd samples
+          git checkout --orphan ${{ matrix.branch }}
+          rsync -av --delete --exclude=".git" ../sandbox/${{ matrix.app }}/ .
+          rm -f .slack/apps.json
+          rm -f .slack/apps.*.json
+          cp ../sandbox/LICENSE .
+          git add .
+          git commit -m "chore(sync): update sample with the latest upstream changes"
+          git push -u origin ${{ matrix.branch }} --force
+      - name: Send a notification of completion
+        uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
+        with:
+          errors: true
+          method: chat.postMessage
+          proxy: "http://127.0.0.1:3128"
+          token: ${{ secrets.SLACK_GITHUB_ACTION_BOT_TOKEN }}
+          payload: |
+            channel: ${{ secrets.SLACK_GITHUB_ACTION_CHANNEL_ID }}
+            text: "${{ matrix.app }}(chore): downstream now mirrors changes"
+  publish:
+    name: Package sensible changes
+    needs: synchronize
+    if: ${{ always() }}
+    runs-on: self-hosted
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: deno.sdk.chanl
+            deploy: |
+              slack deploy --app $SLACK_APP_ID --token $SLACK_CLI_TOKEN
+            test: deno task test
+          - app: java.sdk.gibra
+            build: |
+              gradle clean --no-daemon --gradle-user-home=".gradle" shadowJar
+            deps: |
+              mkdir -p .gradle
+            test: |
+              java -jar build/libs/java.sdk.gibra-all.jar -mode api -method api.test
+          - app: js.bolt.surge
+            deploy: |
+              slack deploy --app $SLACK_APP_ID --token $SLACK_CLI_TOKEN --force
+            deps: npm ci --verbose
+            test: npm run test
+          - app: js.bolt.tails
+            deploy: |
+              slack deploy --app $SLACK_APP_ID --token $SLACK_CLI_TOKEN --force
+            deps: npm ci --verbose
+            test: npm run test:ci
+          - app: py.bolt.begut
+            deploy: |
+              slack deploy --app $SLACK_APP_ID --token $SLACK_CLI_TOKEN --force
+            test: task test
+          - app: py.bolt.snaek
+            deploy: |
+              slack deploy --app $SLACK_APP_ID --token $SLACK_CLI_TOKEN --force
+            test: make test
+          - app: py.sdk.todos
+            deploy: |
+              slack deploy --app $SLACK_APP_ID --token $SLACK_CLI_TOKEN --force
+            test: ruff check src/
+    environment: ${{ matrix.app }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+    steps:
+      - name: Checkout this repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install dependencies
+        if: ${{ matrix.deps }}
+        run: |
+          nix develop --command bash -c "${{ matrix.deps }}"
+      - name: Build ${{ matrix.app }}
+        if: ${{ matrix.build }}
+        run: |
+          nix develop --command bash -c "${{ matrix.build }}"
+      - name: Test ${{ matrix.app }}
+        if: ${{ matrix.test }}
+        run: |
+          nix develop --command bash -c "${{ matrix.test }}"
+      - name: Deploy ${{ matrix.app }}
+        if: ${{ matrix.deploy && github.event_name != 'pull_request' }}
+        run: nix develop --command bash -c "${{ matrix.deploy }}"
+        env:
+          SLACK_APP_ID: ${{ vars.SLACK_APP_ID }}
+          SLACK_CLI_TOKEN: ${{ secrets.SLACK_CLI_TOKEN }}
+          SLACK_ENVIRONMENT_TAG: ${{ vars.SLACK_ENVIRONMENT_TAG }}
+  announce:
+    name: Announce a latest release
+    needs: publish
+    if: github.event_name != 'pull_request'
+    runs-on: self-hosted
+    permissions:
+      contents: none
+    steps:
+      - name: Start a Slack workflow
+        uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
+        with:
+          errors: true
+          proxy: "http://127.0.0.1:3128"
+          webhook: ${{ secrets.SLACK_GITHUB_ACTION_WEBHOOK_TRIGGER_URL }}
+          webhook-type: webhook-trigger
+          payload: |
+            url: "${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}"

@@ -1,23 +1,50 @@
 # 🪁 Tails
 
-This app contains typed testings of [Bolt for JavaScript][bolt_js].
+> Grounding energies from the cloud
 
-## Spinning up
+This app aims to save copies of videos for archival hint or later listenings
+using [Bolt for Javascript][bolt] and [`typescript`][typescript] with a program
+that downloads both audio and visuals called [`yt-dlp`][ytdlp].
 
-1. Use `npm run watch` to compile changes.
-2. Use `npm run dev` to reflect changes live.
-3. If running over HTTP, use `npm run ngrok`.
-    * Also update the URLs on [the apps page][apps].
+<img src="./assets/icon.png" title="tails tames video" alt="a striking watch" width="400" height="400" />
 
-## Setting the SDK version
+## Starting the show
 
-This app uses the changes found in `../../tools/bolt-js`. To reflect the latest
-changes, run `npm run build` from that directory and restart the app.
+Download [the Slack CLI][cli] for quick installations then follow these steps:
 
-## Documentation
+```sh
+$ slack create tails --template zimeg/slacks --branch tails
+$ cd tails
+$ slack run     # Start a development server
+```
 
-- https://slack.dev/bolt-js/concepts
-- https://slack.dev/bolt-js/reference
+> :warning: Some of the code won't make sense. It's a bit of a WIP.
+
+## Saving videos
+
+Posting a link to a YouTube video will cache the video as a file:
+
+```slack
+https://www.youtube.com/watch?v=jNQXAC9IVRw
+```
+
+```sh
+$ ls cache
+jNQXAC9IVRw.webm
+```
+
+Playback might require an internet browser despite the file being saved to disk.
+
+## Discovering documentation
+
+Fast reference can be found from the following paths:
+
+- Downloader: https://github.com/yt-dlp/yt-dlp
+- Bolt JS: https://slack.dev/bolt-js
+- Slack API: https://api.slack.com/docs/apps
 
 [apps]: https://api.slack.com/apps
-[bolt_js]: https://github.com/slackapi/bolt-js
+[bolt]: https://github.com/slackapi/bolt-js
+[cli]: https://api.slack.com/automation/cli
+[typescript]: https://www.typescriptlang.org
+[ytdlp]: https://github.com/yt-dlp/yt-dlp

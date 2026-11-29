@@ -1,5 +1,11 @@
-# Hide secret variables
-.env
+# Data remnants
+caduceus.db
 
 # Development artifacts
+__pycache__
+.direnv
 .venv
+
+# Environment variables
+.env
+.env.production
