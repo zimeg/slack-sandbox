@@ -82,7 +82,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
       - name: Update to the latest
         run: |
-          cd deno.sdk.begut && nix flake update && cd ..
+          cd py.bolt.begut && nix flake update && cd ..
           cd deno.sdk.chanl && nix flake update && cd ..
           cd java.sdk.gibra && nix flake update && cd ..
           cd js.bolt.surge && nix flake update && cd ..
