@@ -8,9 +8,11 @@ At the moment, this is repo contains a few apps and scripts in different
 languages on various frameworks or libraries or sdks or whatever else.
 
 * [Slack Send Github Action][gh_action]: `.github/workflows`
-* [Deno Slack SDK][sdk_deno]: `deno.sdk.begut`
+* [Deno Slack SDK][sdk_deno]: `deno.sdk.chanl`
 * [Java Slack SDK][sdk_java]: `java.sdk.gibra`
+* [Bolt for JavaScript][bolt_js]: `js.bolt.surge`
 * [Bolt for JavaScript][bolt_js]: `js.bolt.tails`
+* [Bolt for Python][bolt_python]: `py.bolt.begut`
 * [Bolt for Python][bolt_python]: `py.bolt.snaek`
 * [Python Slack SDK][sdk_python]: `py.sdk.todos`
 
