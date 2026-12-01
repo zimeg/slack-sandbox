@@ -40,7 +40,7 @@
   },
   "devDependencies": {
     "@slack/cli-hooks": "2.0.0",
-    "nitropack": "^2.13.6"
+    "nitropack": "^2.14.0"
   },
   "overrides": {
     "@slack/bolt": "$@slack/bolt",
