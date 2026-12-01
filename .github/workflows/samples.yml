@@ -132,7 +132,6 @@ jobs:
           rm -rf project
       - name: Configure environment
         run: |
-          echo "Runner shell: ${SHELL:-unset}"
           nix develop --command bash -c 'echo "$PATH" > "$RUNNER_TEMP/path" && echo "SHELL=$SHELL" >> "$GITHUB_ENV"'
           tr ':' '\n' < "$RUNNER_TEMP/path" | grep -v slackcli | paste -sd: - >> "$GITHUB_PATH"
       - name: Install dependencies
@@ -148,6 +147,7 @@ jobs:
         run: |
           nix develop --command bash -c "${{ matrix.test }}"
       - name: Validate manifest
+        if: ${{ vars.SLACK_APP_ID }}
         uses: slackapi/slack-github-action/cli@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
           command: "manifest validate --app ${{ vars.SLACK_APP_ID }}"
