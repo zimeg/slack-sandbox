@@ -15,11 +15,9 @@ jobs:
       contents: write
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 1
       matrix:
         include:
-          - app: deno.sdk.begut
-            branch: begut
           - app: deno.sdk.chanl
             branch: chanl
           - app: java.sdk.gibra
@@ -28,19 +26,21 @@ jobs:
             branch: surge
           - app: js.bolt.tails
             branch: tails
+          - app: py.bolt.begut
+            branch: begut
           - app: py.bolt.snaek
             branch: snaek
           - app: py.sdk.todos
             branch: todos
     steps:
       - name: Checkout this repo
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           path: sandbox
           persist-credentials: false
       - name: Checkout sample repo
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: zimeg/slacks
           path: samples
@@ -62,9 +62,11 @@ jobs:
           git commit -m "chore(sync): update sample with the latest upstream changes"
           git push -u origin ${{ matrix.branch }} --force
       - name: Send a notification of completion
-        uses: slackapi/slack-github-action@45a88b9581bfab2566dc881e2cd66d334e621e2c # v3.0.3
+        uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
+          errors: true
           method: chat.postMessage
+          proxy: "http://127.0.0.1:3128"
           token: ${{ secrets.SLACK_GITHUB_ACTION_BOT_TOKEN }}
           payload: |
             channel: ${{ secrets.SLACK_GITHUB_ACTION_CHANNEL_ID }}
@@ -80,9 +82,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - app: deno.sdk.begut
-            branch: begut
-            test: deno task test
           - app: deno.sdk.chanl
             branch: chanl
             test: deno task test
@@ -103,6 +102,9 @@ jobs:
             branch: tails
             deps: npm ci --verbose
             test: npm run test:ci
+          - app: py.bolt.begut
+            branch: begut
+            test: task test
           - app: py.bolt.snaek
             branch: snaek
             test: make test
@@ -143,3 +145,20 @@ jobs:
         with:
           command: "deploy --force --app ${{ vars.SLACK_APP_ID }}"
           token: ${{ secrets.SLACK_CLI_TOKEN }}
+  announce:
+    name: Announce a latest release
+    needs: publish
+    if: github.event_name != 'pull_request'
+    runs-on: self-hosted
+    permissions:
+      contents: none
+    steps:
+      - name: Start a Slack workflow
+        uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
+        with:
+          errors: true
+          proxy: "http://127.0.0.1:3128"
+          webhook: ${{ secrets.SLACK_GITHUB_ACTION_WEBHOOK_TRIGGER_URL }}
+          webhook-type: webhook-trigger
+          payload: |
+            url: "${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}"
