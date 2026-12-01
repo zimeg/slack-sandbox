@@ -95,6 +95,8 @@ Apps use `.env` files or sops `secrets.*.yaml` files for credentials. Common var
 ### Workflows
 
 - `samples.yml` - Tests and deploys apps. Runs `synchronize` job first (pushes to `zimeg/slacks` branches), then `publish` job (tests and deploys).
+  - `publish` uses `slackapi/slack-github-action/cli` to `create` each app from its subdirectory of the branch under test, then `manifest validate` and `deploy`. The matrix `name` must match the app manifest name, since `create` rewrites manifest names to it.
+  - The CLI runs hooks with `$SHELL -c`, and the runner user's shell is `nologin`, so the `Configure environment` step exports the `nix develop` `PATH` and `SHELL` for the CLI steps.
 - `dependencies.yml` - Updates flake locks. Creates PR with auto-merge instead of pushing to main.
 
 ### Self-Hosted Runners
