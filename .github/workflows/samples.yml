@@ -83,45 +83,57 @@ jobs:
       matrix:
         include:
           - app: deno.sdk.chanl
-            branch: chanl
+            deploy: deploy
+            name: chanl
             test: deno task test
           - app: java.sdk.gibra
-            branch: gibra
-            deploy: false
             build: |
               gradle clean --no-daemon --gradle-user-home=".gradle" shadowJar
             deps: |
               mkdir -p .gradle
+            name: gibra
             test: |
               java -jar build/libs/java.sdk.gibra-all.jar -mode api -method api.test
           - app: js.bolt.surge
-            branch: surge
+            deploy: deploy --force
             deps: npm ci --verbose
+            name: surge
             test: npm run test
           - app: js.bolt.tails
-            branch: tails
+            deploy: deploy --force
             deps: npm ci --verbose
+            name: Tails
             test: npm run test:ci
           - app: py.bolt.begut
-            branch: begut
+            deploy: deploy --force
+            name: begut
             test: task test
           - app: py.bolt.snaek
-            branch: snaek
+            deploy: deploy --force
+            name: snaek
             test: make test
           - app: py.sdk.todos
-            branch: todos
+            deploy: deploy --force
+            name: todos
             test: ruff check src/
     environment: ${{ matrix.app }}
     steps:
+      - name: Clean workspace
+        run: |
+          find . -mindepth 1 -delete
       - name: Create project
-        uses: slackapi/slack-github-action/cli@v3.0.2
+        uses: slackapi/slack-github-action/cli@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
-          command: "create ${{ matrix.branch }} --template zimeg/slacks --branch ${{ matrix.branch }} --force"
-          version: 4.1.0
+          command: "create project --name ${{ matrix.name }} --template ${{ github.event.pull_request.head.repo.full_name || github.repository }} --subdir ${{ matrix.app }} --branch ${{ github.head_ref || github.ref_name }} --force"
+          version: 4.14.0
       - name: Configure project
         run: |
-          cp -a "${{ matrix.branch }}/." .
-          rm -rf "${{ matrix.branch }}"
+          cp -a project/. .
+          rm -rf project
+      - name: Configure environment
+        run: |
+          nix develop --command bash -c 'echo "$PATH" > "$RUNNER_TEMP/path"'
+          tr ':' '\n' < "$RUNNER_TEMP/path" | grep -v slackcli | paste -sd: - >> "$GITHUB_PATH"
       - name: Install dependencies
         if: ${{ matrix.deps }}
         run: |
@@ -135,16 +147,22 @@ jobs:
         run: |
           nix develop --command bash -c "${{ matrix.test }}"
       - name: Validate manifest
-        uses: slackapi/slack-github-action/cli@v3.0.2
+        uses: slackapi/slack-github-action/cli@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
           command: "manifest validate --app ${{ vars.SLACK_APP_ID }}"
           token: ${{ secrets.SLACK_CLI_TOKEN }}
-      - name: Deploy app
-        if: ${{ github.event_name != 'pull_request' }}
-        uses: slackapi/slack-github-action/cli@v3.0.2
+          version: 4.14.0
+        env:
+          SLACK_ENVIRONMENT_TAG: ${{ vars.SLACK_ENVIRONMENT_TAG }}
+      - name: Deploy ${{ matrix.app }}
+        if: ${{ matrix.deploy && github.event_name != 'pull_request' }}
+        uses: slackapi/slack-github-action/cli@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
-          command: "deploy --force --app ${{ vars.SLACK_APP_ID }}"
+          command: "${{ matrix.deploy }} --app ${{ vars.SLACK_APP_ID }}"
           token: ${{ secrets.SLACK_CLI_TOKEN }}
+          version: 4.14.0
+        env:
+          SLACK_ENVIRONMENT_TAG: ${{ vars.SLACK_ENVIRONMENT_TAG }}
   announce:
     name: Announce a latest release
     needs: publish
