@@ -93,7 +93,7 @@ jobs:
               mkdir -p .gradle
             name: gibra
             test: |
-              java -jar build/libs/java.sdk.gibra-all.jar -mode api -method api.test
+              java -jar build/libs/*-all.jar -mode api -method api.test
           - app: js.bolt.surge
             deploy: deploy --force
             deps: npm ci --verbose
@@ -132,7 +132,8 @@ jobs:
           rm -rf project
       - name: Configure environment
         run: |
-          nix develop --command bash -c 'echo "$PATH" > "$RUNNER_TEMP/path"'
+          echo "Runner shell: ${SHELL:-unset}"
+          nix develop --command bash -c 'echo "$PATH" > "$RUNNER_TEMP/path" && echo "SHELL=$SHELL" >> "$GITHUB_ENV"'
           tr ':' '\n' < "$RUNNER_TEMP/path" | grep -v slackcli | paste -sd: - >> "$GITHUB_PATH"
       - name: Install dependencies
         if: ${{ matrix.deps }}
