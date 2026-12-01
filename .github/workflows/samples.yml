@@ -124,8 +124,7 @@ jobs:
       - name: Create project
         uses: slackapi/slack-github-action/cli@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
-          command: "create project --name ${{ matrix.name }} --template ${{ github.event.pull_request.head.repo.full_name || github.repository }} --subdir ${{ matrix.app }} --branch ${{ github.head_ref || github.ref_name }} --force"
-          version: 4.14.0
+          command: "create project --name ${{ matrix.name }} --template zimeg/slack-sandbox --subdir ${{ matrix.app }} --branch ${{ github.head_ref || github.ref_name }} --force"
       - name: Configure project
         run: |
           cp -a project/. .
@@ -152,7 +151,6 @@ jobs:
         with:
           command: "manifest validate --app ${{ vars.SLACK_APP_ID }}"
           token: ${{ secrets.SLACK_CLI_TOKEN }}
-          version: 4.14.0
         env:
           SLACK_ENVIRONMENT_TAG: ${{ vars.SLACK_ENVIRONMENT_TAG }}
       - name: Deploy ${{ matrix.app }}
@@ -161,7 +159,6 @@ jobs:
         with:
           command: "${{ matrix.deploy }} --app ${{ vars.SLACK_APP_ID }}"
           token: ${{ secrets.SLACK_CLI_TOKEN }}
-          version: 4.14.0
         env:
           SLACK_ENVIRONMENT_TAG: ${{ vars.SLACK_ENVIRONMENT_TAG }}
   announce:
