@@ -84,37 +84,30 @@ jobs:
         include:
           - app: deno.sdk.chanl
             deploy: deploy
-            name: chanl
             test: deno task test
           - app: java.sdk.gibra
             build: |
               gradle clean --no-daemon --gradle-user-home=".gradle" shadowJar
             deps: |
               mkdir -p .gradle
-            name: gibra
             test: |
               java -jar build/libs/*-all.jar -mode api -method api.test
           - app: js.bolt.surge
             deploy: deploy --force
             deps: npm ci --verbose
-            name: surge
             test: npm run test
           - app: js.bolt.tails
             deploy: deploy --force
             deps: npm ci --verbose
-            name: Tails
             test: npm run test:ci
           - app: py.bolt.begut
             deploy: deploy --force
-            name: begut
             test: task test
           - app: py.bolt.snaek
             deploy: deploy --force
-            name: snaek
             test: make test
           - app: py.sdk.todos
             deploy: deploy --force
-            name: todos
             test: ruff check src/
     environment: ${{ matrix.app }}
     steps:
@@ -124,15 +117,7 @@ jobs:
       - name: Create project
         uses: slackapi/slack-github-action/cli@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
-          command: "create project --name ${{ matrix.name }} --template zimeg/slack-sandbox --subdir ${{ matrix.app }} --branch ${{ github.head_ref || github.ref_name }} --force"
-      - name: Configure project
-        run: |
-          cp -a project/. .
-          rm -rf project
-      - name: Configure environment
-        run: |
-          nix develop --command bash -c 'echo "$PATH" > "$RUNNER_TEMP/path" && echo "SHELL=$SHELL" >> "$GITHUB_ENV"'
-          tr ':' '\n' < "$RUNNER_TEMP/path" | grep -v slackcli | paste -sd: - >> "$GITHUB_PATH"
+          command: "create . --template zimeg/slack-sandbox --subdir ${{ matrix.app }} --branch ${{ github.head_ref || github.ref_name }} --force"
       - name: Install dependencies
         if: ${{ matrix.deps }}
         run: |
