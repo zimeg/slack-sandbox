@@ -118,6 +118,7 @@ jobs:
         uses: slackapi/slack-github-action/cli@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
           command: "create . --template zimeg/slack-sandbox --subdir ${{ matrix.app }} --branch ${{ github.head_ref || github.ref_name }} --force"
+          version: 4.15.0
       - name: Install dependencies
         if: ${{ matrix.deps }}
         run: |
@@ -136,6 +137,7 @@ jobs:
         with:
           command: "manifest validate --app ${{ vars.SLACK_APP_ID }}"
           token: ${{ secrets.SLACK_CLI_TOKEN }}
+          version: 4.15.0
         env:
           SLACK_ENVIRONMENT_TAG: ${{ vars.SLACK_ENVIRONMENT_TAG }}
       - name: Deploy ${{ matrix.app }}
@@ -144,6 +146,7 @@ jobs:
         with:
           command: "${{ matrix.deploy }} --app ${{ vars.SLACK_APP_ID }}"
           token: ${{ secrets.SLACK_CLI_TOKEN }}
+          version: 4.15.0
         env:
           SLACK_ENVIRONMENT_TAG: ${{ vars.SLACK_ENVIRONMENT_TAG }}
   announce:
