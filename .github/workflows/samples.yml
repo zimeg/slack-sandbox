@@ -119,6 +119,10 @@ jobs:
         with:
           command: "create . --template zimeg/slack-sandbox --subdir ${{ matrix.app }} --branch ${{ github.head_ref || github.ref_name }} --force"
           version: 4.15.0
+      - name: Configure environment
+        run: |
+          nix develop --command bash -c 'echo "$PATH" > "$RUNNER_TEMP/path" && echo "SHELL=$SHELL" >> "$GITHUB_ENV"'
+          tr ':' '\n' < "$RUNNER_TEMP/path" | grep -v slackcli | paste -sd: - >> "$GITHUB_PATH"
       - name: Install dependencies
         if: ${{ matrix.deps }}
         run: |
