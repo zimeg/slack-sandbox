@@ -14,7 +14,7 @@ the surge email app.
 
 - **`jsconfig.json`**: The `types` array is an allowlist — if specified, only listed type packages are included. Use `skipLibCheck: true` for node_modules type issues.
 - **Database**: Neon Postgres serverless driver (`@neondatabase/serverless`). Tables are created in the database plugin on startup. Local dev drops and recreates tables.
-- **Manifests**: Per-environment files (`manifest.development.json`, `manifest.staging.json`, `manifest.production.json`). Staging uses `x-vercel-protection-bypass` params in request URLs.
+- **Manifests**: Production uses `manifest.json` and other environments use `manifest.$SLACK_ENVIRONMENT_TAG.json` (`manifest.development.json`, `manifest.staging.json`) when one exists. Staging uses `x-vercel-protection-bypass` params in request URLs.
 - **Logging**: Use `@slack/logger` via shared `server/lib/logger.js` for server-side code. In Bolt listener callbacks, use the `logger` argument provided to the handler.
 
 ## Commands
