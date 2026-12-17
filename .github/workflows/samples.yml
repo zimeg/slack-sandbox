@@ -114,6 +114,10 @@ jobs:
           command: "create . --template zimeg/slack-sandbox --subdir ${{ matrix.app }} --branch ${{ github.head_ref || github.ref_name }} --force${{ vars.SLACK_APP_ID && format(' --app {0} --environment deployed', vars.SLACK_APP_ID) || '' }}"
           token: ${{ secrets.SLACK_CLI_TOKEN }}
           version: 4.16.0
+      - name: Configure environment
+        run: |
+          nix develop --command bash -c 'echo "$PATH" > "$RUNNER_TEMP/path" && echo "SHELL=$SHELL" >> "$GITHUB_ENV"'
+          tr ':' '\n' < "$RUNNER_TEMP/path" | grep -v slackcli | paste -sd: - >> "$GITHUB_PATH"
       - name: Checkout this repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -127,10 +131,6 @@ jobs:
           rm -rf upstream
         env:
           APP: ${{ matrix.app }}
-      - name: Configure environment
-        run: |
-          nix develop --command bash -c 'echo "$PATH" > "$RUNNER_TEMP/path" && echo "SHELL=$SHELL" >> "$GITHUB_ENV"'
-          tr ':' '\n' < "$RUNNER_TEMP/path" | grep -v slackcli | paste -sd: - >> "$GITHUB_PATH"
       - name: Install dependencies
         if: ${{ matrix.deps }}
         run: |
