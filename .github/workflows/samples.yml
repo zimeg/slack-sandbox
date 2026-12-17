@@ -111,8 +111,22 @@ jobs:
       - name: Create project
         uses: slackapi/slack-github-action/cli@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
-          command: "create . --template zimeg/slack-sandbox --subdir ${{ matrix.app }} --branch ${{ github.head_ref || github.ref_name }} --force"
+          command: "create . --template zimeg/slack-sandbox --subdir ${{ matrix.app }} --branch ${{ github.head_ref || github.ref_name }} --force${{ vars.SLACK_APP_ID && format(' --app {0} --environment deployed', vars.SLACK_APP_ID) || '' }}"
+          token: ${{ secrets.SLACK_CLI_TOKEN }}
           version: 4.16.0
+      - name: Checkout this repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: upstream
+          persist-credentials: false
+          ref: ${{ github.head_ref || github.ref_name }}
+          sparse-checkout: ${{ matrix.app }}
+      - name: Compare project
+        run: |
+          diff --recursive --exclude=.git --exclude=node_modules --exclude=.venv --exclude=upstream "upstream/$APP" .
+          rm -rf upstream
+        env:
+          APP: ${{ matrix.app }}
       - name: Configure environment
         run: |
           nix develop --command bash -c 'echo "$PATH" > "$RUNNER_TEMP/path" && echo "SHELL=$SHELL" >> "$GITHUB_ENV"'
