@@ -1,8 +1,11 @@
+import { decide } from "../../lib/decide.js";
 import {
   convertEmailToMarkdown,
   extractEmailContent,
 } from "../../lib/email/convert.js";
 import { buildEmailHeader, decodeEntities } from "../../lib/email/format.js";
+import { loadRules } from "../../lib/routes.js";
+import { control, forward } from "../forward.js";
 
 /**
  * @typedef {Object} FileSharedOptions
@@ -83,6 +86,24 @@ export default function fileSharedCallback(options) {
         shares?.private?.[event.channel_id]?.[0]?.ts;
 
       if (event.channel_id && threadTs) {
+        const source = event.channel_id;
+        let settings, decision;
+        try {
+          settings = await loadRules(options.db, context);
+          const rules =
+            settings?.rules.filter((r) => r.source === source) ?? [];
+          if (rules.length) {
+            decision = await decide({
+              rules,
+              file,
+              content: result.content,
+              generate: options.generate,
+              model: result.model,
+            });
+          }
+        } catch {
+          logger.warn("Routing unavailable; keeping manual delivery");
+        }
         await client.filesUploadV2({
           channel_id: event.channel_id,
           thread_ts: threadTs,
@@ -111,8 +132,37 @@ export default function fileSharedCallback(options) {
                 },
               ],
             },
+            control(
+              event.file_id,
+              source,
+              decision?.automatic ? undefined : decision?.rule.target,
+            ),
           ],
         });
+        if (decision?.automatic) {
+          try {
+            await forward({
+              db: options.db,
+              client,
+              context,
+              settings,
+              source,
+              target: decision.rule.target,
+              user: settings.owner,
+              email: event.file_id,
+              thread: threadTs,
+              content: result.content,
+              filename: `${title}.md`,
+            });
+          } catch {
+            logger.warn("Automatic delivery not confirmed");
+            await client.chat.postMessage({
+              channel: source,
+              thread_ts: threadTs,
+              text: "Automatic delivery not confirmed. Check the destination and Surge membership before forwarding manually.",
+            });
+          }
+        }
         await options.db.incrementMessageCount("slack");
       }
 

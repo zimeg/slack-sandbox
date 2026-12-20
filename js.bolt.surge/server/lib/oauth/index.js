@@ -45,7 +45,7 @@ export function createInstallProvider(db) {
       const now = new Date().toISOString();
       await sql`
         UPDATE installations
-        SET deleted_at = ${now}
+        SET deleted_at = ${now}, rules = '[]'::jsonb
         WHERE
           (team_id IS NULL OR team_id = ${installQuery.teamId ?? null}) AND
           (enterprise_id IS NULL OR enterprise_id = ${installQuery.enterpriseId ?? null})

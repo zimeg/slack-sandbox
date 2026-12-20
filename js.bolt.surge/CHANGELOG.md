@@ -7,6 +7,8 @@ versioned with [calendar versioning][calver].
 
 ## Changes
 
+- feat: forward converted mail to channels with rules 2026-12-20
+
 - feat: prefer unlimited usage instead of a capping stop 2026-09-30
 - refactor: authorize vercel receiver oauth installation 2026-04-25
 - build: set manifest schema a version for editor checks 2026-03-09

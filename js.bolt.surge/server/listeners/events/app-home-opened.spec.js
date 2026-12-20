@@ -9,13 +9,42 @@ import {
 import appHomeOpenedCallback from "./app-home-opened.js";
 
 describe("appHomeOpenedCallback", () => {
+  it("only shows routing controls and criteria to the installer", async () => {
+    const { event, context } = await loadFixture("event-app-home-opened.json");
+    const rule = {
+      source: "C1",
+      target: "C2",
+      mode: "auto",
+      sender: "a@example.org",
+      interest: "Invoices",
+    };
+    for (const owner of [event.user, "Uother", null]) {
+      const client = createClient();
+      const handler = appHomeOpenedCallback({
+        db: createDb(),
+        loadRules: async () => owner && { id: 1, owner, rules: [rule] },
+      });
+      await handler({ client, event, context, logger: createLogger() });
+      const home = JSON.stringify(client.calls[0].args.view);
+      for (const value of [
+        "C1",
+        "C2",
+        "auto",
+        rule.sender,
+        rule.interest,
+        "add_rule",
+        "remove_rule",
+      ])
+        assert.equal(home.includes(value), owner === event.user, value);
+    }
+  });
   it("publishes home view with balance and usage", async () => {
     const fixture = await loadFixture("event-app-home-opened.json");
     const client = createClient();
     const db = createDb({ balance: 10, usageCount: 3 });
     const logger = createLogger();
 
-    const handler = appHomeOpenedCallback({ db });
+    const handler = appHomeOpenedCallback({ db, loadRules: async () => null });
     await handler({
       client,
       event: fixture.event,
@@ -42,7 +71,7 @@ describe("appHomeOpenedCallback", () => {
     const db = createDb({ balance: 50, usageCount: 12 });
     const logger = createLogger();
 
-    const handler = appHomeOpenedCallback({ db });
+    const handler = appHomeOpenedCallback({ db, loadRules: async () => null });
     await handler({
       client,
       event: fixture.event,
@@ -65,7 +94,7 @@ describe("appHomeOpenedCallback", () => {
     const db = createDb();
     const logger = createLogger();
 
-    const handler = appHomeOpenedCallback({ db });
+    const handler = appHomeOpenedCallback({ db, loadRules: async () => null });
     await handler({
       client,
       event: { ...fixture.event, tab: "messages" },

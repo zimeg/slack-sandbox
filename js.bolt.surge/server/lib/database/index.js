@@ -83,6 +83,7 @@ async function load() {
       bot_id VARCHAR(20)
     )
   `;
+  await sql`ALTER TABLE installations ADD COLUMN IF NOT EXISTS rules JSONB NOT NULL DEFAULT '[]'::jsonb`;
   logger.info("Table 'installations' ready");
 
   await sql`
@@ -101,6 +102,8 @@ async function load() {
       created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
     )
   `;
+  await sql`CREATE UNIQUE INDEX IF NOT EXISTS route_destination_once ON stamps(team_id, reference_id) WHERE type IN ('route','route_auto')`;
+  await sql`CREATE UNIQUE INDEX IF NOT EXISTS route_auto_once ON stamps(team_id, split_part(reference_id,':',1)) WHERE type='route_auto'`;
   logger.info("Table 'stamps' ready");
 
   await sql`
