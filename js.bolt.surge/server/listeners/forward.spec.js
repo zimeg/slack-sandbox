@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { forward, registerForward } from "./forward.js";
+import { forward } from "../lib/forward.js";
+import { registerActions } from "./actions/index.js";
+import { registerViews } from "./views/index.js";
 
 function setup() {
   const sent = [],
@@ -52,10 +54,9 @@ function setup() {
   const add = (id, fn) => {
     handlers[id] = fn;
   };
-  registerForward(
-    { action: add, view: add },
-    { db, download: async () => new Response("# Converted") },
-  );
+  const options = { db, download: async () => new Response("# Converted") };
+  registerActions({ action: add }, options);
+  registerViews({ view: add }, options);
   return {
     client,
     context,

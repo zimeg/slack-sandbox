@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { it, mock } from "node:test";
 import { createClient, createDb, createLogger } from "./__stubs__.js";
-import { registerRules } from "./rules.js";
+import { registerActions } from "./actions/index.js";
+import { registerViews } from "./views/index.js";
 
 function setup(rules = [], owner = "U1") {
   const handlers = {};
@@ -19,18 +20,17 @@ function setup(rules = [], owner = "U1") {
   };
   const saveRules = mock.fn(async () => true);
   const checkChannels = mock.fn(async () => {});
-  registerRules(
-    { action: register, view: register },
-    {
-      db,
-      loadRules: async () => {
-        assert.equal(args.ack.mock.callCount(), 1);
-        return previous;
-      },
-      saveRules,
-      checkChannels,
+  const options = {
+    db,
+    loadRules: async () => {
+      assert.equal(args.ack.mock.callCount(), 1);
+      return previous;
     },
-  );
+    saveRules,
+    checkChannels,
+  };
+  registerActions({ action: register }, options);
+  registerViews({ view: register }, options);
   return { handlers, args, previous, db, saveRules, checkChannels };
 }
 

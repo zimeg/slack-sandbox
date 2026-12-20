@@ -1,11 +1,10 @@
-import { decide } from "../../lib/decide.js";
 import {
   convertEmailToMarkdown,
   extractEmailContent,
 } from "../../lib/email/convert.js";
 import { buildEmailHeader, decodeEntities } from "../../lib/email/format.js";
-import { loadRules } from "../../lib/routes.js";
-import { control, forward } from "../forward.js";
+import { forward } from "../../lib/forward.js";
+import { routeEmail } from "../../lib/routes.js";
 
 /**
  * @typedef {Object} FileSharedOptions
@@ -87,23 +86,19 @@ export default function fileSharedCallback(options) {
 
       if (event.channel_id && threadTs) {
         const source = event.channel_id;
-        let settings, decision;
-        try {
-          settings = await loadRules(options.db, context);
-          const rules =
-            settings?.rules.filter((r) => r.source === source) ?? [];
-          if (rules.length) {
-            decision = await decide({
-              rules,
-              file,
-              content: result.content,
-              generate: options.generate,
-              model: result.model,
-            });
-          }
-        } catch {
-          logger.warn("Routing unavailable; keeping manual delivery");
-        }
+        const { settings, decision } = await routeEmail({
+          db: options.db,
+          context,
+          source,
+          file,
+          content: result.content,
+          model: result.model,
+          generate: options.generate,
+          logger,
+        });
+        const suggestion = decision?.automatic
+          ? undefined
+          : decision?.rule.target;
         await client.filesUploadV2({
           channel_id: event.channel_id,
           thread_ts: threadTs,
@@ -132,11 +127,24 @@ export default function fileSharedCallback(options) {
                 },
               ],
             },
-            control(
-              event.file_id,
-              source,
-              decision?.automatic ? undefined : decision?.rule.target,
-            ),
+            {
+              type: "actions",
+              elements: [
+                {
+                  type: "button",
+                  action_id: "forward_mail",
+                  text: {
+                    type: "plain_text",
+                    text: suggestion ? "Review suggestion" : "Forward Markdown",
+                  },
+                  value: JSON.stringify({
+                    email: event.file_id,
+                    source,
+                    target: suggestion,
+                  }),
+                },
+              ],
+            },
           ],
         });
         if (decision?.automatic) {

@@ -1,3 +1,5 @@
+import { decide } from "./decide.js";
+export const maxRules = 12;
 export async function loadRules(
   db,
   { teamId, botUserId, isEnterpriseInstall },
@@ -17,7 +19,12 @@ export async function saveRules(
   previous,
   nextRules,
 ) {
-  if (!teamId || !botUserId || isEnterpriseInstall || nextRules.length > 12) {
+  if (
+    !teamId ||
+    !botUserId ||
+    isEnterpriseInstall ||
+    nextRules.length > maxRules
+  ) {
     return false;
   }
   const rows =
@@ -72,4 +79,36 @@ export async function checkChannels(client, source, target, user) {
     throw new Error("Choose a private destination.");
   }
   await Promise.all([source, target].map((id) => member(client, id, user)));
+}
+export async function ownedRules(
+  { db, loadRules: load = loadRules },
+  context,
+  user,
+) {
+  const previous = await load(db, context);
+  return previous?.owner && previous.owner === user ? previous : null;
+}
+export async function routeEmail({
+  db,
+  context,
+  source,
+  file,
+  content,
+  model,
+  generate,
+  logger,
+}) {
+  try {
+    const settings = await loadRules(db, context);
+    const rules =
+      settings?.rules.filter((rule) => rule.source === source) ?? [];
+    if (!rules.length) {
+      return {};
+    }
+    const decision = await decide({ rules, file, content, generate, model });
+    return { settings, decision };
+  } catch {
+    logger.warn("Routing unavailable; keeping manual delivery");
+    return {};
+  }
 }
