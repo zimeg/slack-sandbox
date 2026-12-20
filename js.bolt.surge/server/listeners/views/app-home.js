@@ -62,11 +62,10 @@ export function buildAppHomeBlocks({ botUserId, balance, delivered }) {
   ];
 }
 
-const plain = (text) => ({ type: "plain_text", text });
 const button = (action_id, label) => ({
   type: "button",
   action_id,
-  text: plain(label),
+  text: { type: "plain_text", text: label },
 });
 
 // Bind removal to the displayed rule, not just its position on a stale Home.
@@ -77,10 +76,17 @@ function ruleBlocks(rules, notice) {
   const blocks = [
     {
       type: "header",
-      text: plain(`Routing rules (${rules.length}/${maxRules})`),
+      text: {
+        type: "plain_text",
+        text: `Routing rules (${rules.length}/${maxRules})`,
+      },
     },
   ];
-  if (notice) blocks.push({ type: "section", text: plain(notice) });
+  if (notice)
+    blocks.push({
+      type: "section",
+      text: { type: "plain_text", text: notice },
+    });
   for (const [index, rule] of rules.entries()) {
     const { source, target, mode, sender, interest } = rule;
     blocks.push({
@@ -88,7 +94,7 @@ function ruleBlocks(rules, notice) {
       text: { type: "mrkdwn", text: `<#${source}> → <#${target}> · ${mode}` },
       fields: [sender && `From: ${sender}`, interest && `Interest: ${interest}`]
         .filter(Boolean)
-        .map(plain),
+        .map((text) => ({ type: "plain_text", text })),
       accessory: {
         ...button("remove_rule", "Remove"),
         value: ruleKey(rule, index),

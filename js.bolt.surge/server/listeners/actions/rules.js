@@ -1,11 +1,10 @@
 import { maxRules, ownedRules } from "../../lib/routes.js";
 import { publishHome, ruleKey, updateRules } from "../views/app-home.js";
 
-const plain = (text) => ({ type: "plain_text", text });
 const input = (id, label, element, optional = false) => ({
   type: "input",
   block_id: id,
-  label: plain(label),
+  label: { type: "plain_text", text: label },
   optional,
   element: { action_id: id, ...element },
 });
@@ -17,22 +16,29 @@ const channel = {
   },
 };
 const modes = [
-  { text: plain("Suggest — review before copying"), value: "suggest" },
-  { text: plain("Auto — copy without review"), value: "auto" },
+  {
+    text: { type: "plain_text", text: "Suggest — review before copying" },
+    value: "suggest",
+  },
+  {
+    text: { type: "plain_text", text: "Auto — copy without review" },
+    value: "auto",
+  },
 ];
 const modal = {
   type: "modal",
   callback_id: "save_rule",
-  title: plain("Add routing rule"),
-  submit: plain("Save"),
+  title: { type: "plain_text", text: "Add routing rule" },
+  submit: { type: "plain_text", text: "Save" },
   blocks: [
     input("source", "Source channel", channel),
     input("target", "Destination channel", channel),
     {
       type: "section",
-      text: plain(
-        "You and Surge must belong to both channels. Enter a sender, an interest, or both.",
-      ),
+      text: {
+        type: "plain_text",
+        text: "You and Surge must belong to both channels. Enter a sender, an interest, or both.",
+      },
     },
     input(
       "sender",
@@ -53,9 +59,10 @@ const modal = {
     }),
     {
       type: "section",
-      text: plain(
-        "Auto can use AI to match interests and copies matching emails to everyone in the destination without review. AI can make mistakes and expose sensitive content.",
-      ),
+      text: {
+        type: "plain_text",
+        text: "Auto can use AI to match interests and copies matching emails to everyone in the destination without review. AI can make mistakes and expose sensitive content.",
+      },
     },
   ],
 };

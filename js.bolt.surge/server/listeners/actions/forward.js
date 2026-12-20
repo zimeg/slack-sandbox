@@ -1,4 +1,3 @@
-const plain = (text) => ({ type: "plain_text", text });
 export default function forwardCallback() {
   return async ({ ack, body, action, client }) => {
     await ack();
@@ -19,19 +18,23 @@ export default function forwardCallback() {
         type: "modal",
         callback_id: "forward_submit",
         private_metadata: JSON.stringify({ source, email, thread, file }),
-        title: plain("Forward Markdown"),
-        submit: plain("Send copy"),
+        title: { type: "plain_text", text: "Forward Markdown" },
+        submit: { type: "plain_text", text: "Send copy" },
         blocks: [
           {
             type: "section",
-            text: plain(
-              "Everyone in the destination can read this copy. Choose an unshared channel where you and Surge are members. Private mail stays in private channels.",
-            ),
+            text: {
+              type: "plain_text",
+              text: "Everyone in the destination can read this copy. Choose an unshared channel where you and Surge are members. Private mail stays in private channels.",
+            },
           },
           {
             type: "input",
             block_id: "destination",
-            label: plain(target ? "Suggested destination" : "Destination"),
+            label: {
+              type: "plain_text",
+              text: target ? "Suggested destination" : "Destination",
+            },
             element: {
               type: "conversations_select",
               action_id: "channel",
