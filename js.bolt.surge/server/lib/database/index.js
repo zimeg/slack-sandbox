@@ -80,10 +80,13 @@ async function load() {
       bot_scopes TEXT[],
       bot_token VARCHAR(255),
       bot_user_id VARCHAR(20),
-      bot_id VARCHAR(20)
+      bot_id VARCHAR(20),
+      rules JSONB NOT NULL DEFAULT '[]'::jsonb
     )
   `;
-  await sql`ALTER TABLE installations ADD COLUMN IF NOT EXISTS rules JSONB NOT NULL DEFAULT '[]'::jsonb`;
+  if (process.env.VERCEL_ENV) {
+    await sql`ALTER TABLE installations ADD COLUMN IF NOT EXISTS rules JSONB NOT NULL DEFAULT '[]'::jsonb`;
+  }
   logger.info("Table 'installations' ready");
 
   await sql`
