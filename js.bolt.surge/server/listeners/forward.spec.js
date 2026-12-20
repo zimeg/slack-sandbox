@@ -121,3 +121,34 @@ test("manual", async () => {
     { channel_id: "CC", filename: "Mail.md", content: "# Converted" },
   ]);
 });
+test("stamps", async () => {
+  for (const settings of [undefined, { id: 1, owner: "U", rules: [] }]) {
+    const x = setup();
+    const writes = [];
+    x.db.query = async (sql, ...values) => {
+      if (sql[0].includes("INSERT")) {
+        writes.push([sql.join("?"), values]);
+        return [{ id: 1 }];
+      }
+      return [settings];
+    };
+    await forward({ ...x, settings });
+    assert.equal(writes.length, 1);
+    assert.match(writes[0][0], /'forwarded'/);
+    assert.deepEqual(writes[0][1], ["T", settings ? null : "U", "F1:CB"]);
+  }
+});
+test("source", async () => {
+  const x = setup();
+  const info = x.client.files.info;
+  x.client.files.info = async () => {
+    const result = await info();
+    result.file.user = "other";
+    return result;
+  };
+  await assert.rejects(
+    forward({ ...x, file: "FM", content: undefined, filename: undefined }),
+    /Invalid source/,
+  );
+  assert.equal(x.sent.length, 0);
+});

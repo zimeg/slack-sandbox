@@ -1,4 +1,4 @@
-import { downloadMarkdown, forward } from "../../lib/forward.js";
+import { forward } from "../../lib/forward.js";
 export default function forwardViewCallback({ db, download = fetch }) {
   return async ({ ack, body, client, context, view, logger }) => {
     await ack();
@@ -13,14 +13,6 @@ export default function forwardViewCallback({ db, download = fetch }) {
         text,
       });
     try {
-      const markdown = await downloadMarkdown({
-        client,
-        context,
-        file,
-        source,
-        thread,
-        download,
-      });
       const sent = await forward({
         db,
         client,
@@ -30,7 +22,8 @@ export default function forwardViewCallback({ db, download = fetch }) {
         user,
         email,
         thread,
-        ...markdown,
+        file,
+        download,
       });
       if (!sent) {
         await notify(

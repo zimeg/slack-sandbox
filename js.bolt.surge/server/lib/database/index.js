@@ -105,8 +105,14 @@ async function load() {
       created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
     )
   `;
-  await sql`CREATE UNIQUE INDEX IF NOT EXISTS route_destination_once ON stamps(team_id, reference_id) WHERE type IN ('route','route_auto')`;
-  await sql`CREATE UNIQUE INDEX IF NOT EXISTS route_auto_once ON stamps(team_id, split_part(reference_id,':',1)) WHERE type='route_auto'`;
+  await sql`
+    CREATE UNIQUE INDEX IF NOT EXISTS forwarded_destination ON stamps(team_id, reference_id)
+    WHERE type = 'forwarded'
+  `;
+  await sql`
+    CREATE UNIQUE INDEX IF NOT EXISTS forwarded_unattended ON stamps(team_id, split_part(reference_id, ':', 1))
+    WHERE type = 'forwarded' AND user_id IS NULL
+  `;
   logger.info("Table 'stamps' ready");
 
   await sql`

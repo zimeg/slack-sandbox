@@ -48,10 +48,11 @@ interest, and Suggest or Auto. The address is a filter, not authentication.
   Two info calls and two paginated membership checks per send; monitor Slack
   rate limits in busy inboxes. If these fail, use the inbox copy.
 - Settings live in `installations.rules` (JSONB, cleared on installer change or
-  installation deletion). Before upload, a zero-value `route` (manual) or
-  `route_auto` stamp reserves the destination for the original file in that
-  workspace. One partial unique index prevents repeats across both modes;
-  a second prevents automatic retries from choosing a different destination.
+  installation deletion). Before upload, one zero-value `forwarded` stamp
+  reserves the original file and destination in that workspace. The existing
+  `user_id` records who clicked Send, or is null for unattended delivery.
+  One partial unique index prevents duplicate copies; a second prevents
+  unattended retries from choosing a different destination.
   Manual forwarding to a new destination is still allowed. Reservations follow stamp retention;
   deleting them allows repeats. A reservation is not proof of delivery. If an
   upload times out check Slack before manually sharing the file; Surge will not
