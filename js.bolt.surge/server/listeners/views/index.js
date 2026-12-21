@@ -15,6 +15,6 @@ import saveRuleCallback from "./rules.js";
  */
 export function registerViews(app, options) {
   app.view("delivery_feedback_modal", deliveryFeedbackViewCallback(options));
-  app.view("save_rule", saveRuleCallback(options));
   app.view("forward_submit", forwardViewCallback(options));
+  app.view("save_rule", saveRuleCallback(options));
 }

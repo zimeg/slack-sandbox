@@ -13,7 +13,7 @@ the surge email app.
 ## Code Patterns
 
 - **Block Kit**: Write each Slack payload inline where it is sent or built. Keep modal blocks, inputs, channel filters, options, defaults, buttons, and text objects explicit, even when repeated. Do not extract UI literals into constants or helper functions. Check all changed views and actions for this before review.
-- **Listeners**: Register callbacks in the existing `actions`, `events`, and `views` indexes. Extract shared behavior such as routing and forwarding into `server/lib`, not UI fragments.
+- **Listeners**: Register callbacks in the existing `actions`, `events`, and `views` indexes. Keep each list alphabetical by Slack action ID, event name, or view callback ID, not by handler name. Extract shared behavior such as routing and forwarding into `server/lib`, not UI fragments.
 - **`jsconfig.json`**: The `types` array is an allowlist — if specified, only listed type packages are included. Use `skipLibCheck: true` for node_modules type issues.
 - **Database**: Neon Postgres serverless driver (`@neondatabase/serverless`). Tables are created in the database plugin on startup. Local dev drops and recreates tables.
 - **Manifests**: Per-environment files (`manifest.development.json`, `manifest.staging.json`, `manifest.production.json`). Staging uses `x-vercel-protection-bypass` params in request URLs.
