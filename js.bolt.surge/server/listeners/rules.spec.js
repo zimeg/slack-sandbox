@@ -122,10 +122,12 @@ it("removes only the displayed rule, refreshing on a conflict or stale click", a
     const t = setup(rules, owner);
     await t.handlers.remove_rule({ ...t.args, action });
     assert.equal(t.saveRules.mock.callCount(), count);
-    if (count)
+    if (count) {
       assert.deepEqual(t.saveRules.mock.calls[0].arguments[3], [other]);
-    if (owner === "U1")
+    }
+    if (owner === "U1") {
       assert.equal(t.args.client.calls[0].method, "views.publish");
+    }
   }
   assert.match(JSON.stringify(home), /changed/i);
 });

@@ -4,7 +4,9 @@
 
 /** @param {string} [s] */
 export function decodeEntities(s) {
-  if (!s) return s;
+  if (!s) {
+    return s;
+  }
   return s
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")

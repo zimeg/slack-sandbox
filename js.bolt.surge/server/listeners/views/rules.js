@@ -9,33 +9,39 @@ export default function saveRuleCallback(options) {
     const interest = (v.interest.interest.value ?? "").trim();
     const mode = v.mode.mode.selected_option?.value;
     const errors = {};
-    if (!sender && !interest)
+    if (!sender && !interest) {
       errors.sender = "Enter an email or describe an interest.";
+    }
     if (
       sender &&
       !/^[a-z0-9_+%-]+(?:\.[a-z0-9_+%-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(
         sender,
       )
-    )
+    ) {
       errors.sender = "Enter one exact email address.";
-    if (!source || !target || source === target)
+    }
+    if (!source || !target || source === target) {
       errors.target = "Choose two different channels.";
-    if (!["auto", "suggest"].includes(mode))
+    }
+    if (!["auto", "suggest"].includes(mode)) {
       errors.mode = "Choose a delivery mode.";
-    if (Object.keys(errors).length)
+    }
+    if (Object.keys(errors).length) {
       return args.ack({ response_action: "errors", errors });
+    }
     await args.ack();
     const previous = await ownedRules(options, args.context, args.body.user.id);
     if (!previous) {
       return;
     }
-    if (previous.rules.length >= maxRules)
+    if (previous.rules.length >= maxRules) {
       return publishHome(
         options,
         args,
         args.body.user.id,
         "Remove a rule before adding another.",
       );
+    }
     try {
       await (options.checkChannels ?? checkChannels)(
         args.client,

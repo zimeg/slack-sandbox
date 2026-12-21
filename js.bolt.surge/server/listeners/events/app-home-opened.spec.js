@@ -34,8 +34,9 @@ describe("appHomeOpenedCallback", () => {
         rule.interest,
         "add_rule",
         "remove_rule",
-      ])
+      ]) {
         assert.equal(home.includes(value), owner === event.user, value);
+      }
     }
   });
   it("publishes home view with balance and usage", async () => {

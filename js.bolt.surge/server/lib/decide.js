@@ -10,14 +10,19 @@ export async function decide({ rules, file, content, generate, model }) {
   );
   const exact = eligible.filter((r) => r.sender && !r.interest);
   const auto = exact.filter((r) => r.mode === "auto");
-  if (auto.length)
+  if (auto.length) {
     return {
       rule: auto[0],
       automatic: auto.every((r) => r.target === auto[0].target),
     };
-  if (exact.length) return { rule: exact[0], automatic: false };
+  }
+  if (exact.length) {
+    return { rule: exact[0], automatic: false };
+  }
   const candidates = eligible.filter((r) => r.interest);
-  if (!candidates.length) return null;
+  if (!candidates.length) {
+    return null;
+  }
   const subject = file?.subject?.slice(0, 300);
   const body = content?.slice(0, 8000);
   const truncated = subject !== file?.subject || body !== content;
@@ -26,7 +31,9 @@ export async function decide({ rules, file, content, generate, model }) {
     subject,
     body,
   });
-  if (prompt.length > 16000) return null;
+  if (prompt.length > 16000) {
+    return null;
+  }
   const controller = new AbortController();
   let timer;
   const timeout = new Promise((resolve) => {
@@ -47,14 +54,20 @@ export async function decide({ rules, file, content, generate, model }) {
         abortSignal: controller.signal,
       }),
     ]);
-    if (typeof result?.text !== "string") return null;
+    if (typeof result?.text !== "string") {
+      return null;
+    }
     const match = JSON.parse(result.text);
-    if (!match || Object.keys(match).length !== 2) return null;
+    if (!match || Object.keys(match).length !== 2) {
+      return null;
+    }
     const { index, status } = match;
-    if (!Number.isInteger(index) || index < 0 || index >= candidates.length)
+    if (!Number.isInteger(index) || index < 0 || index >= candidates.length) {
       return null;
-    if (!["clear", "uncertain", "ambiguous", "sensitive"].includes(status))
+    }
+    if (!["clear", "uncertain", "ambiguous", "sensitive"].includes(status)) {
       return null;
+    }
     const rule = candidates[index];
     return {
       rule,
