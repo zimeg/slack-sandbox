@@ -62,9 +62,7 @@ export async function forward({
       throw new Error("Rules changed");
     }
   }
-  if (
-    !(await claim(db, context.teamId, email, target, settings ? null : user))
-  ) {
+  if (!(await claim(db, context.teamId, email, settings ? null : user))) {
     return false;
   }
   await client.filesUploadV2({ channel_id: target, filename, content });

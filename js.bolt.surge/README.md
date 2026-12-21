@@ -48,15 +48,12 @@ interest, and Suggest or Auto. The address is a filter, not authentication.
   Two info calls and two paginated membership checks per send; monitor Slack
   rate limits in busy inboxes. If these fail, use the inbox copy.
 - Settings live in `installations.rules` (JSONB, cleared on installer change or
-  installation deletion). Before upload, one zero-value `forwarded` stamp
-  reserves the original file and destination in that workspace. The existing
-  `user_id` records who clicked Send, or is null for unattended delivery.
-  One partial unique index prevents duplicate copies; a second prevents
-  unattended retries from choosing a different destination.
-  Manual forwarding to a new destination is still allowed. Reservations follow stamp retention;
-  deleting them allows repeats. A reservation is not proof of delivery. If an
-  upload times out check Slack before manually sharing the file; Surge will not
-  blindly replay it. This does not deduplicate the original conversion.
+  installation deletion). Each attempt records a zero-value `forwarded` stamp
+  with the original email file ID before upload. The `automatic_forward` index
+  allows one automatic attempt (`user_id IS NULL`) per workspace and email,
+  even if a retry picks another channel. Manual sends record the sender and
+  can repeat, including to the same channel. A stamp does not prove delivery:
+  check Slack before retrying manually. Removing stamps resets this protection.
 
 Before enabling an existing route, turn off any independent forwarder for the
 same pair. In staging, try a synthetic email in Suggest, switch to Auto by

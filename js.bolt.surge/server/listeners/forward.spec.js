@@ -87,8 +87,9 @@ test("forward", async () => {
 });
 test("duplicate", async () => {
   const x = setup();
-  x.db.query = async () => [];
-  await forward(x);
+  const settings = { id: 1, owner: "U", rules: [] };
+  x.db.query = async (sql) => (sql[0].includes("INSERT") ? [] : [settings]);
+  await forward({ ...x, settings });
   assert.equal(x.sent.length, 0);
 });
 test("removed", async () => {
@@ -135,7 +136,7 @@ test("stamps", async () => {
     await forward({ ...x, settings });
     assert.equal(writes.length, 1);
     assert.match(writes[0][0], /'forwarded'/);
-    assert.deepEqual(writes[0][1], ["T", settings ? null : "U", "F1:CB"]);
+    assert.deepEqual(writes[0][1], ["T", settings ? null : "U", "F1"]);
   }
 });
 test("source", async () => {

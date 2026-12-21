@@ -106,11 +106,7 @@ async function load() {
     )
   `;
   await sql`
-    CREATE UNIQUE INDEX IF NOT EXISTS forwarded_destination ON stamps(team_id, reference_id)
-    WHERE type = 'forwarded'
-  `;
-  await sql`
-    CREATE UNIQUE INDEX IF NOT EXISTS forwarded_unattended ON stamps(team_id, split_part(reference_id, ':', 1))
+    CREATE UNIQUE INDEX IF NOT EXISTS automatic_forward ON stamps(team_id, reference_id)
     WHERE type = 'forwarded' AND user_id IS NULL
   `;
   logger.info("Table 'stamps' ready");

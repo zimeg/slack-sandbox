@@ -5,15 +5,8 @@ export default function forwardViewCallback({ db, download = fetch }) {
     const { source, email, thread, file } = JSON.parse(view.private_metadata);
     const target = view.state.values.destination.channel.selected_conversation;
     const user = body.user.id;
-    const notify = (text) =>
-      client.chat.postEphemeral({
-        channel: source,
-        thread_ts: thread,
-        user,
-        text,
-      });
     try {
-      const sent = await forward({
+      await forward({
         db,
         client,
         context,
@@ -25,16 +18,14 @@ export default function forwardViewCallback({ db, download = fetch }) {
         file,
         download,
       });
-      if (!sent) {
-        await notify(
-          "Already attempted. Check the destination before sending another copy.",
-        );
-      }
     } catch {
       logger.warn("Markdown forward not confirmed");
-      await notify(
-        "Could not confirm delivery. Check the destination, channel privacy and both memberships.",
-      );
+      await client.chat.postEphemeral({
+        channel: source,
+        thread_ts: thread,
+        user,
+        text: "Could not confirm delivery. Check the destination, channel privacy and both memberships before retrying.",
+      });
     }
   };
 }
