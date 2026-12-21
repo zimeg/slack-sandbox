@@ -62,53 +62,10 @@ export function buildAppHomeBlocks({ botUserId, balance, delivered }) {
   ];
 }
 
-const button = (action_id, label) => ({
-  type: "button",
-  action_id,
-  text: { type: "plain_text", text: label },
-});
-
 // Bind removal to the displayed rule, not just its position on a stale Home.
 export function ruleKey(rule, index) {
   return `${index}:${createHash("sha256").update(JSON.stringify(rule)).digest("hex")}`;
 }
-function ruleBlocks(rules, notice) {
-  const blocks = [
-    {
-      type: "header",
-      text: {
-        type: "plain_text",
-        text: `Routing rules (${rules.length}/${maxRules})`,
-      },
-    },
-  ];
-  if (notice)
-    blocks.push({
-      type: "section",
-      text: { type: "plain_text", text: notice },
-    });
-  for (const [index, rule] of rules.entries()) {
-    const { source, target, mode, sender, interest } = rule;
-    blocks.push({
-      type: "section",
-      text: { type: "mrkdwn", text: `<#${source}> → <#${target}> · ${mode}` },
-      fields: [sender && `From: ${sender}`, interest && `Interest: ${interest}`]
-        .filter(Boolean)
-        .map((text) => ({ type: "plain_text", text })),
-      accessory: {
-        ...button("remove_rule", "Remove"),
-        value: ruleKey(rule, index),
-      },
-    });
-  }
-  if (rules.length < maxRules)
-    blocks.push({
-      type: "actions",
-      elements: [button("add_rule", "Add rule")],
-    });
-  return blocks;
-}
-
 export async function publishHome(
   { db, loadRules: load = loadRules },
   { client, context, logger },
@@ -134,8 +91,52 @@ export async function publishHome(
     balance,
     delivered,
   });
-  if (installation?.owner && installation.owner === user)
-    blocks.push(...ruleBlocks(installation.rules, notice));
+  if (installation?.owner && installation.owner === user) {
+    blocks.push({
+      type: "header",
+      text: {
+        type: "plain_text",
+        text: `Routing rules (${installation.rules.length}/${maxRules})`,
+      },
+    });
+    if (notice) {
+      blocks.push({
+        type: "section",
+        text: { type: "plain_text", text: notice },
+      });
+    }
+    for (const [index, rule] of installation.rules.entries()) {
+      const { source, target, mode, sender, interest } = rule;
+      blocks.push({
+        type: "section",
+        text: { type: "mrkdwn", text: `<#${source}> → <#${target}> · ${mode}` },
+        fields: [
+          sender && `From: ${sender}`,
+          interest && `Interest: ${interest}`,
+        ]
+          .filter(Boolean)
+          .map((text) => ({ type: "plain_text", text })),
+        accessory: {
+          type: "button",
+          action_id: "remove_rule",
+          text: { type: "plain_text", text: "Remove" },
+          value: ruleKey(rule, index),
+        },
+      });
+    }
+    if (installation.rules.length < maxRules) {
+      blocks.push({
+        type: "actions",
+        elements: [
+          {
+            type: "button",
+            action_id: "add_rule",
+            text: { type: "plain_text", text: "Add rule" },
+          },
+        ],
+      });
+    }
+  }
   await client.views.publish({ user_id: user, view: { type: "home", blocks } });
 }
 
