@@ -127,7 +127,7 @@ jobs:
           sparse-checkout: ${{ matrix.app }}
       - name: Compare project
         run: |
-          diff --recursive --exclude=.git --exclude=node_modules --exclude=.venv --exclude=upstream "upstream/$APP" .
+          diff --recursive --exclude=.git --exclude=cache --exclude=node_modules --exclude=.venv --exclude=upstream "upstream/$APP" .
           rm -rf upstream
         env:
           APP: ${{ matrix.app }}
@@ -152,16 +152,7 @@ jobs:
           version: 4.16.0
         env:
           SLACK_ENVIRONMENT_TAG: ${{ vars.SLACK_ENVIRONMENT_TAG }}
-      - name: Restore manifest cache
-        if: ${{ vars.SLACK_APP_ID && github.event_name != 'pull_request' }}
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          key: slack-manifest-${{ vars.SLACK_APP_ID }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: .slack/cache/manifests.json
-          restore-keys: |
-            slack-manifest-${{ vars.SLACK_APP_ID }}-
       - name: Deploy ${{ matrix.app }}
-        id: deploy
         if: ${{ vars.SLACK_APP_ID && github.event_name != 'pull_request' }}
         uses: slackapi/slack-github-action/cli@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
@@ -170,12 +161,6 @@ jobs:
           version: 4.16.0
         env:
           SLACK_ENVIRONMENT_TAG: ${{ vars.SLACK_ENVIRONMENT_TAG }}
-      - name: Save manifest cache
-        if: ${{ steps.deploy.outcome == 'success' }}
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          key: slack-manifest-${{ vars.SLACK_APP_ID }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: .slack/cache/manifests.json
   announce:
     name: Announce a latest release
     needs: publish
