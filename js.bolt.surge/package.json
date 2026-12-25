@@ -11,7 +11,7 @@
     "lint:fix": "biome check --verbose --write",
     "pretest": "npm run lint",
     "start": "node .output/server/index.mjs",
-    "test": "node --test --experimental-test-coverage server/**/*.spec.js"
+    "test": "node --test --experimental-test-coverage 'server/**/*.spec.js'"
   },
   "author": "@zimeg",
   "license": "MIT",

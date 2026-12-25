@@ -46,7 +46,7 @@
       "https://surgemail-git-z-zimeg.vercel.app/api/slack/oauth_redirect"
     ],
     "scopes": {
-      "bot": ["chat:write", "files:read", "files:write"]
+      "bot": ["channels:read", "chat:write", "files:read", "files:write", "groups:read"]
     }
   },
   "settings": {

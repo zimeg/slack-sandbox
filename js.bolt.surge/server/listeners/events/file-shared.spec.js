@@ -9,6 +9,65 @@ import {
 import fileSharedCallback from "./file-shared.js";
 
 describe("fileSharedCallback", () => {
+  it("routing", async () => {
+    const { file, event, context } = await loadFixture(
+      "event-file-shared-substack.json",
+    );
+    const source = event.channel_id;
+    const target = "CB";
+    const client = createClient({
+      fileInfo: {
+        ok: true,
+        file: { ...file, from: [{ address: "a@example.org" }] },
+      },
+    });
+    client.conversations = {
+      info: async ({ channel }) => ({
+        channel: {
+          id: channel,
+          is_member: true,
+          is_channel: true,
+          is_shared: false,
+          is_private: false,
+        },
+      }),
+      members: async () => ({ members: ["U"] }),
+    };
+    const db = createDb({ balance: 2 });
+    db.query = async () => [
+      {
+        id: 1,
+        owner: "U",
+        rules: [
+          {
+            source,
+            target,
+            sender: "a@example.org",
+            interest: "",
+            mode: "auto",
+          },
+        ],
+      },
+    ];
+    await fileSharedCallback({
+      db,
+      generate: async () => ({ text: "# Converted" }),
+    })({
+      event,
+      context: { ...context, botUserId: "B" },
+      client,
+      logger: createLogger(),
+    });
+    const uploads = client.calls
+      .filter((c) => c.method === "filesUploadV2")
+      .map((c) => c.args);
+    assert.equal(uploads.length, 2);
+    assert.equal(uploads[0].channel_id, source);
+    assert.equal(uploads[1].channel_id, target);
+    assert.equal(uploads[0].content, uploads[1].content);
+    assert.match(uploads[1].filename, /\.md$/);
+    assert.equal(db.calls.filter((c) => c.method === "deductStamp").length, 1);
+  });
   it("converts email and uploads markdown", async () => {
     const fixture = await loadFixture("event-file-shared-substack.json");
     const client = createClient({
