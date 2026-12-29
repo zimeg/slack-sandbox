@@ -1,7 +1,7 @@
 {
   "hooks": {
     "deploy": "systemctl restart todos",
-    "get-manifest": "cat manifest.$SLACK_ENVIRONMENT_TAG.json #",
+    "get-manifest": "cat manifest.$SLACK_ENVIRONMENT_TAG.json 2>/dev/null || cat manifest.json #",
     "start": "sops exec-env secrets.development.yaml 'nix run .#server'"
   },
   "config": {

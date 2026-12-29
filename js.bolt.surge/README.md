@@ -42,9 +42,9 @@ Database operations using Neon Postgres for installations and tracking usage sta
 
 Shared logger using `@slack/logger` with environment-aware log levels.
 
-### `manifest.*.json`
+### `manifest.json`
 
-The coded configurations and subtle settings of a Slack app per environment. Updates to these files are applied to an app installation when using the Slack CLI.
+The coded configurations and subtle settings of a Slack app in production. Other environments use a `manifest.*.json` file that matches the `SLACK_ENVIRONMENT_TAG` value. Updates to these files are applied to an app installation when using the Slack CLI.
 
 ### `nitro.config.js`
 

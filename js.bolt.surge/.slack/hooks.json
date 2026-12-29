@@ -1,7 +1,7 @@
 {
   "hooks": {
     "get-hooks": "npx -p @slack/bolt slack-cli-get-hooks",
-    "get-manifest": "cat manifest.$SLACK_ENVIRONMENT_TAG.json #",
+    "get-manifest": "cat manifest.$SLACK_ENVIRONMENT_TAG.json 2>/dev/null || cat manifest.json #",
     "start": "sops exec-env secrets.development.yaml 'npm run dev'",
     "deploy": "echo https://vercel.com/zimeg/surgemail"
   },
