@@ -35,7 +35,7 @@
     "@slack/logger": "5.0.0",
     "@slack/oauth": "4.0.3",
     "@vercel/slack-bolt": "^2.0.1",
-    "ai": "^7.1.18",
+    "ai": "^7.1.20",
     "prettier": "^3.10.3"
   },
   "devDependencies": {
