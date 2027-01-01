@@ -21,7 +21,9 @@ export function extractEmailContent(file) {
  * @returns {string}
  */
 export function buildSystemPrompt(feedback) {
-  if (!feedback) return BASE_SYSTEM_PROMPT;
+  if (!feedback) {
+    return BASE_SYSTEM_PROMPT;
+  }
   return `${BASE_SYSTEM_PROMPT}\n\nThe previous conversion received this feedback — incorporate it:\n${feedback}`;
 }
 
@@ -48,6 +50,8 @@ export async function convertEmailToMarkdown({
     parser: "markdown",
     proseWrap: "preserve",
   }).catch(() => text);
-  if (!raw) return null;
+  if (!raw) {
+    return null;
+  }
   return { content: raw, usage, model };
 }

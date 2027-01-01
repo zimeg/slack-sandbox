@@ -34,7 +34,13 @@ export default defineEventHandler(async (event) => {
     ),
     {},
     {
-      scopes: ["chat:write", "files:read", "files:write"],
+      scopes: [
+        "channels:read",
+        "chat:write",
+        "files:read",
+        "files:write",
+        "groups:read",
+      ],
       redirectUri: `${origin}/api/slack/oauth_redirect`,
     },
   );

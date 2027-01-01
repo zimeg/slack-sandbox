@@ -2,7 +2,9 @@ import {
   deliveryFeedbackCallback,
   deliveryFeedbackDetailsCallback,
 } from "./delivery-feedback.js";
+import forwardCallback from "./forward.js";
 import orderStampsCallback from "./order-stamps.js";
+import { addRuleCallback, removeRuleCallback } from "./rules.js";
 
 /**
  * @typedef {Object} ActionOptions
@@ -15,7 +17,10 @@ import orderStampsCallback from "./order-stamps.js";
  * @param {ActionOptions} options
  */
 export function registerActions(app, options) {
-  app.action("email_delivery_feedback", deliveryFeedbackCallback(options));
+  app.action("add_rule", addRuleCallback(options));
   app.action("delivery_feedback_details", deliveryFeedbackDetailsCallback());
+  app.action("email_delivery_feedback", deliveryFeedbackCallback(options));
+  app.action("forward_mail", forwardCallback());
   app.action("order_stamps", orderStampsCallback(options));
+  app.action("remove_rule", removeRuleCallback(options));
 }

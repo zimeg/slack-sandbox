@@ -1,4 +1,6 @@
 import deliveryFeedbackViewCallback from "./delivery-feedback.js";
+import forwardViewCallback from "./forward.js";
+import saveRuleCallback from "./rules.js";
 
 /**
  * @typedef {Object} ViewOptions
@@ -13,4 +15,6 @@ import deliveryFeedbackViewCallback from "./delivery-feedback.js";
  */
 export function registerViews(app, options) {
   app.view("delivery_feedback_modal", deliveryFeedbackViewCallback(options));
+  app.view("forward_submit", forwardViewCallback(options));
+  app.view("save_rule", saveRuleCallback(options));
 }

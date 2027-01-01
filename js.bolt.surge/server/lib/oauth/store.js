@@ -144,7 +144,7 @@ export default class Store {
    * @param {import("@slack/oauth").Installation} installation
    */
   async update(installation) {
-    const sql = getSQL();
+    const sql = this.db.query;
     const now = new Date().toISOString();
     await sql`
       UPDATE installations
@@ -162,10 +162,11 @@ export default class Store {
         bot_token = ${installation.bot?.token ?? null},
         bot_user_id = ${installation.bot?.userId ?? null},
         bot_id = ${installation.bot?.id ?? null},
+        rules = CASE WHEN user_id = ${installation.user.id} THEN rules ELSE '[]'::jsonb END,
         user_id = ${installation.user.id}
-      WHERE
-        team_id = ${installation.team?.id ?? null} AND
-        enterprise_id = ${installation.enterprise?.id ?? null}
+      WHERE deleted_at IS NULL AND app_id = ${installation.appId ?? null} AND
+        team_id IS NOT DISTINCT FROM ${installation.team?.id ?? null} AND
+        enterprise_id IS NOT DISTINCT FROM ${installation.enterprise?.id ?? null}
     `;
   }
 }

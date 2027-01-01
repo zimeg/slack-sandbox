@@ -23,7 +23,7 @@
   "oauth_config": {
     "redirect_urls": ["https://surgem.ai/api/slack/oauth_redirect"],
     "scopes": {
-      "bot": ["chat:write", "files:read", "files:write"]
+      "bot": ["channels:read", "chat:write", "files:read", "files:write", "groups:read"]
     }
   },
   "settings": {
